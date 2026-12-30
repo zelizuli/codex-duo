@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a security issue privately / 私密安全报告
+  - name: Report a security issue privately
     url: https://github.com/zelizuli/codex-duo/security/advisories/new
     about: Keep credentials and security-sensitive details out of public issues.

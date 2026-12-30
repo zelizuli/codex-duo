@@ -1,27 +1,36 @@
 # Codex Duo
 
-**Keep two Codex accounts open on one Mac.** Use your work account for a long-running task, then open a personal project in the other window without signing out.
+**Two Codex accounts. One Mac.**
 
-An open-source project by **[Lunar Society](https://www.lunarsocietylabs.com/en/about/)** · Native Swift · macOS 14+ · [MIT](LICENSE) · [简体中文](README.zh-Hans.md)
+Keep a code review running in your work account while you open a personal project in a second window. Both accounts stay signed in. When both windows say *ChatGPT*, the menu bar tells you which one is in front.
 
-[Latest release](https://github.com/zelizuli/codex-duo/releases/latest) · [Install from source](#install) · [Chrome handoff](#chrome-handoff) · [Report your setup](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml) · [First contributions](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue)
+[Install from source](#install) · [Latest release](https://github.com/zelizuli/codex-duo/releases/latest) · [Report compatibility](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml)
 
-| Open or select | What happens |
-| --- | --- |
-| Official ChatGPT app | Open your existing profile, **① (A)**. |
-| **Codex 2** | Open **② (B)** from the same installation or bring its window forward. |
-| **Codex** in the menu bar | Switch to a running ①, open or focus ②, or bring up the Chrome handoff panel. |
-| Hold **Option** while opening **Codex 2** | Go directly to the panel to choose a profile or prepare a tab handoff. |
+Built by **[Lunar Society](https://www.lunarsocietylabs.com/en/about/)** in Swift for macOS. [MIT licensed](LICENSE). No third-party dependencies.
 
-**In 1.2.0, the switcher stays in the menu bar.** It shows **Codex ①** or **Codex ②** when that profile is in front and **Codex ①②** when another app is active. Choose **Quit switcher only** to remove the menu bar item while leaving both clients running and signed in.
+## Which window am I in?
 
-Each profile has its own local sessions, SQLite databases, cookies and desktop settings. The launcher has no third-party dependencies.
+| Menu bar | What's in front | What you can do |
+| --- | --- | --- |
+| **Codex ①** | Your original profile (A) | Choose ② to open or return to your second profile. |
+| **Codex ②** | Your second profile (B) | Choose ① to return to the running primary window. |
+| **Codex ①②** | Another app, or no profile identified | Open the menu to choose a profile. |
 
-**Tested on Apple Silicon with macOS 27.2.1 and ChatGPT 26.1218.102019.** We checked the open database files, reopened B while A stayed running and confirmed two distinct signed-in accounts. [See the checks and remaining limits](VERIFY.md). This is an independent community project. Desktop launch flags may change.
+The numbers follow each profile even when you move the windows. **Quit switcher only** leaves both clients running.
+
+## Why one installation works
+
+Codex Duo launches the same signed desktop app twice. Each process has its own local sessions, database and desktop settings. The launcher leaves the official app and your primary configuration untouched.
+
+We checked the files each process actually opened, then quit and reopened ②. It returned to its own database, both accounts stayed signed in, and ① kept running. [See the verification steps](VERIFY.md).
+
+> **Before you start**
+> This independent project shares your macOS user account across both profiles. Files, Keychain items and an external browser session can overlap. Use separate Git worktrees when editing the same repository.
+
 
 ## Install
 
-Use a Swift 6 toolchain with the macOS SDK. Install one copy of the official ChatGPT desktop app with Codex, bundle ID `com.openai.codex`. ChatGPT Classic is incompatible. The official app may require a newer version of macOS.
+**Source build only.** You need macOS 14 or later, Swift 6 and the macOS SDK. Install one copy of the official ChatGPT desktop app with Codex, bundle ID `com.openai.codex`. ChatGPT Classic is incompatible. The official app may require a newer version of macOS.
 
 ```sh
 git clone https://github.com/zelizuli/codex-duo.git
@@ -30,7 +39,7 @@ make test
 make check install
 ```
 
-This builds and signs the launcher locally. To upgrade, quit the menu bar switcher if it's running, move the old launcher aside and repeat the install step with the new source. Keep both profile directories.
+This builds and signs the launcher locally. We tested on Apple Silicon with macOS 27.2.1 and ChatGPT 26.1218.102019. Desktop launch options can change between releases. To upgrade, quit the menu bar switcher if it's running, move the old launcher aside and repeat the install step with the new source. Keep both profile directories.
 
 1. Sign in to your primary account using the official app.
 2. In Finder, press **Shift–Command–G**, enter `~/Applications` and open **Codex 2.app**. Check which account the login browser offers and verify the second workspace in the new window. Stop if it shows your first account unexpectedly.
@@ -80,7 +89,7 @@ To remove Duo, quit the menu bar switcher and quit B separately when its work is
 
 ## Help us test the next release
 
-A Mac we have not tested is a useful contribution. [Report your version](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml), improve a translation or [pick a first issue](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue). Partial results and failures are welcome. Leave account details and raw logs out of issues.
+**Have a different Mac or ChatGPT build?** Try opening Codex 2 twice. Tell us whether it returned to the same window. [Report your version](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml), improve the setup guide or [pick a first issue](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue). Partial results and failures are welcome. Leave account details and raw logs out of issues.
 
 [Contributing](CONTRIBUTING.md) · [Community expectations](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Build checks](https://github.com/zelizuli/codex-duo/actions/workflows/macos.yml)
 

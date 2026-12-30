@@ -1,4 +1,4 @@
-name: Compatibility report / 兼容性报告
+name: Compatibility report
 description: Share a tested Mac and client combination. Partial reports are welcome.
 title: "[Compatibility] macOS … / ChatGPT …"
 labels: ["compatibility"]
@@ -8,7 +8,6 @@ body:
       value: |
         See [verification steps](https://github.com/zelizuli/codex-duo/blob/main/VERIFY.md).
         Report observations, including skipped checks. No screenshots, account details, identifiers, logs, paths or real tab URLs.
-        可用中文填写。请勿上传账号、路径、日志、截图或真实标签网址。
   - type: input
     id: setup
     attributes:
@@ -33,7 +32,7 @@ body:
   - type: textarea
     id: chrome
     attributes:
-      label: Chrome handoff / 浏览器接力
+      label: Chrome handoff
       description: Report the same-tab result separately from the registration and helper count. Skip any unavailable step.
       value: |
         Chrome version and extension version — not tested

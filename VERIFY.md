@@ -1,4 +1,4 @@
-# Verification checklist · 验收指南
+# Verification checklist
 
 Record the macOS and client versions with each run. A check on one release does not establish compatibility with later versions. Never attach a profile, account identifier, screenshot of private data or raw environment dump to an issue.
 
@@ -54,14 +54,6 @@ Two temporary official app-server processes concurrently ran `skills/list` under
 
 In a follow-up test, Chrome still had a messaging helper from A while the manifest named B's directory. A could open and read a dedicated tab via the real Chrome extension. With both plugins enabled, A also claimed a launcher-created test tab, changed its marker from `-ready` to `-a` and read back the new URL on the same tab ID. Registration alone is insufficient evidence of control. End-to-end A → B → A was not confirmed. [Help test another setup](https://github.com/zelizuli/codex-duo/issues/1).
 
-## 中文验收要点
-
-- 记录客户端版本。主实例运行时连续打开两次 Codex 2，确认第二实例进程号不变。根据父子进程和实际打开的数据库路径确认隔离。
-- 在官方窗口分别核对身份和工作区。两边同时运行不同的只读任务。B 任务结束后正常退出并重开，检查 A 会话、B 登录和原数据库。
-- 通过模拟配置测试白名单、拒绝敏感项、备份和回退。实际第三方授权按服务单独核对。
-- 登录和重开后多次检查 Chrome 注册归属。实测出现主、次实例间切换，不能据一次检查认定后续请求一定由某个账号接收。
-- 真实升级后复测。请勿为验收强制重启、升级、退出主账号或删除账号目录。
-
 ## Menu bar and Dock · 1.2.0
 
 - Pin the numbered launcher from Finder. With ① in front, reopen the already running **Codex 2**. Verify ② comes forward and neither official PID changes. Check the reverse switch using the menu. With another app in front, the menu shows both numbers.
@@ -69,4 +61,4 @@ In a follow-up test, Chrome still had a messaging helper from A while the manife
 - Quit only the switcher and verify both desktop clients stay open. Launch the switcher again. It should reuse the original ②.
 - The two official Dock icons may look identical. Pinning the second running ChatGPT icon can create another shortcut to the official app. The separate numbered launcher is the reliable entry for ②.
 
-本机复测时，两个官方进程并排显示。1 号在前台时重新打开已运行的 Codex 2，2 号回到前台，两个进程号均未变化。菜单栏的编号代表配置目录，不能用于核实当前登录身份。
+In our side-by-side test, opening Codex 2 again brought the second window forward. Both process IDs stayed the same. The numbers identify local profiles. Check your signed-in account in the official app.
