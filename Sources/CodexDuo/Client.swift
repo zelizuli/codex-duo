@@ -136,8 +136,11 @@ struct Launcher {
 
     func activate(_ app: NSRunningApplication) throws -> pid_t {
         if app.isHidden { app.unhide() }
-        if !app.isActive && !app.activate(options: [.activateAllWindows]) {
-            throw DuoError("The second instance is running. Select its window in the Dock.", "第二实例正在运行，请从程序坞选取它的窗口。")
+        if !app.isActive {
+            NSApp.yieldActivation(to: app)
+            guard app.activate(from: .current, options: [.activateAllWindows]) else {
+                throw DuoError("Select the requested profile's window in the Dock.", "请在程序坞中选取对应实例的窗口。")
+            }
         }
         return app.processIdentifier
     }

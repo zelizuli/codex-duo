@@ -114,7 +114,7 @@ struct SharingTests {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             for (path, owner) in [(p.primaryHome.path, ChromeHost.primary), (p.home.path, .secondary),
                                   (p.primaryHome.path + "-other", .unknown)] {
-                let bytes = try JSONEncoder().encode(["path": path + "/chrome"])
+                let bytes = try JSONEncoder().encode(["name": "com.openai.codexextension", "type": "stdio", "path": path + "/plugins/cache/openai-bundled/chrome/latest/extension-host/macos/arm64/ChatGPT for Chrome"])
                 try bytes.write(to: url)
                 #expect(ChromeHost.inspect(p) == owner)
                 let after = try Data(contentsOf: url)

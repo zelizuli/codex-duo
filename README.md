@@ -1,14 +1,24 @@
 # Codex Duo
 
-[简体中文](README.zh-Hans.md) · [Verification checklist](VERIFY.md) · [MIT license](LICENSE)
+**Keep two Codex accounts open on one Mac.** Use your work account for a long-running task, then open a personal project in the other window without signing out.
 
-Open a second Codex desktop profile on the same Mac. Both windows use your existing OpenAI installation. **Codex 2** is a small Swift launcher that opens or focuses the second window and then exits.
+An open-source project by **[Lunar Society](https://www.lunarsocietylabs.com/en/about/)** · Native Swift · macOS 14+ · [MIT](LICENSE) · [简体中文](README.zh-Hans.md)
 
-This is an independent community project. Desktop profile flags can change between OpenAI releases. The launcher uses AppKit, Foundation, Security and Darwin, with no third-party dependencies. The official desktop client runs separately.
+[Install from source](#install) · [Hand off a Chrome tab](#chrome-handoff) · [Report your setup](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml) · [First contributions](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue)
 
-## Install from source
+| You open | What happens |
+| --- | --- |
+| Official ChatGPT app | Your existing Codex profile stays where it is. |
+| **Codex 2** | A second process starts from the same installation. The next click focuses that profile. |
+| **Option + open Codex 2** | Choose A or B, check Chrome diagnostics, or prepare a tab handoff. |
 
-You need macOS 14 or later, a Swift 6 toolchain with the macOS SDK, and the official ChatGPT desktop app that includes Codex. The client may have a higher OS requirement. Keep one installed copy with bundle ID `com.openai.codex`. The older ChatGPT Classic app is incompatible.
+Both profiles get their own local sessions, SQLite databases, cookies and desktop settings. The launcher exits after switching. It has no background service or third-party dependencies.
+
+**Tested on Apple Silicon with macOS 27.2.1 and ChatGPT 26.1218.102019.** We checked the open database files, reopened B while A stayed running and confirmed two distinct signed-in accounts. [See the checks and remaining limits](VERIFY.md). This is an independent community project. Desktop launch flags may change.
+
+## Install
+
+Use a Swift 6 toolchain with the macOS SDK. Install one copy of the official ChatGPT desktop app with Codex, bundle ID `com.openai.codex`. ChatGPT Classic is incompatible. The official app may require a newer version of macOS.
 
 ```sh
 git clone https://github.com/zelizuli/codex-duo.git
@@ -18,47 +28,56 @@ make check install
 open "$HOME/Applications/Codex 2.app"
 ```
 
-The build is locally ad-hoc signed. No Developer ID, administrator password or binary download is needed for the launcher. To replace a previous install, move the existing launcher aside first. Leave the profile directory in place.
+This builds and signs the launcher locally. To upgrade, move the old launcher aside and repeat the install step. Keep the profile directories in place.
 
-1. Open the official app as usual and finish signing in to your primary account.
-2. Open **Codex 2**. Check which account the login browser offers. Sign in with the other account and confirm its workspace in the new window. If you unexpectedly see the first account, stop and check the profile paths before signing out of anything.
-3. Drag `~/Applications/Codex 2.app` to the Dock for quick access. Both running clients can display the same icon. Open the launcher again to focus the second one. Hold **Option** while opening for process IDs, Chrome registration and window switching.
+1. Sign in to your primary account using the official app.
+2. Open **Codex 2**. Check which account the login browser offers and verify the second workspace in the new window. Stop if it shows your first account unexpectedly.
+3. Drag `~/Applications/Codex 2.app` to the Dock. Both running clients can display the same official icon. Hold **Option** while opening the launcher to tell them apart.
 
-For a read-only status report, run the bundled Swift executable. A PID of zero means the profile could not be identified.
+## Chrome handoff
+
+Leave both Chrome plugins enabled. Finish the first task and release the tab before asking the other window to use it. Both accounts can see the same signed-in browser session if they have permission.
+
+1. Open the launcher with **Option**. Paste the exact address of a **public** HTTPS tab without query parameters or a private path. You can also choose **Open test tab**.
+2. Choose **Copy & switch** for A or B. Codex Duo copies a suggested `@Chrome` prompt to the system clipboard and switches windows. Review the text and destination before sending it yourself.
+3. For an ordinary page, the prompt requests the title only. On the [test page](VERIFY.md#chrome-handoff-check), it requests a change to a unique URL fragment so the next account can check the result.
+
+The panel shows the path registered for a future Chrome connection and the number of detected helper processes. **Neither identifies the account operating a tab.** A [Chrome messaging port](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging#native-messaging-protocol) can remain open after registration changes. The launcher does not change that registration, control an existing port or submit prompts. If a tab is busy or unavailable, stop and let the first task finish.
+
+## What stays separate
+
+| Data | Primary defaults | Second profile |
+| --- | --- | --- |
+| Config, file-based sign-in, local sessions and SQLite | `~/.codex` | `~/.codex-b/home` |
+| Desktop cache, cookies and instance lock | `~/Library/Application Support/Codex` | `~/.codex-b/data` |
+| Launcher marker, optional policy and backups | None | `~/.codex-b` |
+
+Codex Duo checks the OpenAI signature and rejects ambiguous installations, unknown profile roots, unsafe links and conflicting database settings. New private directories use mode `0700`. The launcher never reads the contents of `auth.json`, patches the client or edits the primary configuration.
+
+[NSWorkspace](https://developer.apple.com/documentation/appkit/nsworkspace/openconfiguration) launches the second process with `CODEX_HOME` and `CODEX_SQLITE_HOME` pointing to its home. `CODEX_ELECTRON_USER_DATA_PATH` and `--user-data-dir` select its desktop data. The launcher verifies the new process holds the expected `SingletonLock`. A `sqlite_home` setting can [override the database location](https://learn.chatgpt.com/docs/config-file/environment-variables) and is rejected in B.
 
 ```sh
 "$HOME/Applications/Codex 2.app/Contents/MacOS/CodexDuo" --status
 ```
 
-## What changes on disk
+A PID of zero means that profile could not be identified. Chrome diagnostics read the standard manifest and the process names of Chrome's immediate children. The launcher does not scan tab titles, browser history or the clipboard.
 
-| Data | Primary defaults | Second profile |
-| --- | --- | --- |
-| Codex configuration, local sessions, file-based sign-in and SQLite | `~/.codex` | `~/.codex-b/home` |
-| Desktop profile, cookies, cache and single-instance lock | `~/Library/Application Support/Codex` | `~/.codex-b/data` |
-| Launcher marker, optional import policy and backups | None | `~/.codex-b` |
+## Shared tools and limits
 
-The launcher checks the OpenAI signature, refuses ambiguous installations, creates private directories with mode `0700` and checks for unsafe links and conflicting locations. It refuses to adopt an unrecognized `~/.codex-b`. It does not read the contents of `auth.json`, change the primary configuration, patch the official client or run a background service.
+- Use [skills](https://learn.chatgpt.com/docs/build-skills) from `~/.agents/skills` or a project's `.agents/skills`. Review trusted project instructions and [MCP settings](https://learn.chatgpt.com/docs/extend/mcp) before sharing them.
+- [Optional MCP import](SHARING.md) starts disabled. Only approved HTTPS services can be added after a preview. Existing services, command lines and credentials stay untouched.
+- The profiles share one macOS user. Files, Git, SSH, Keychain entries and desktop permissions can overlap. Check third-party identities independently and use separate worktrees for parallel edits.
 
-[NSWorkspace](https://developer.apple.com/documentation/appkit/nsworkspace/openconfiguration) requests a new instance with `CODEX_HOME` and `CODEX_SQLITE_HOME` set to the second home, plus `CODEX_ELECTRON_USER_DATA_PATH` and `--user-data-dir` set to the second desktop profile. It checks that a new client process actually owns that profile's `SingletonLock`. The same lock and client identity are used on later clicks. A database override in the second config is rejected because [the config can take precedence](https://learn.chatgpt.com/docs/config-file/environment-variables).
+## Updates and removal
 
-### Updates
+Finish tasks, quit B normally, update the official client from A, and reopen Codex 2. The launcher passes `CODEX_SPARKLE_ENABLED=false` to B as a version-dependent hint. Recheck sign-in and browser behavior after upgrades.
 
-The launcher asks the second instance to skip Sparkle checks with `CODEX_SPARKLE_ENABLED=false`. This is a version-dependent hint. Finish tasks, quit the second client normally, update through the primary app, then reopen Codex 2. Recheck login, database paths and browser routing after upgrades.
+To stop using Duo, quit B and move only `~/Applications/Codex 2.app` and its Dock shortcut aside. Keep both data directories. [Backup and recovery](SHARING.md) covers optional imports.
 
-### Sharing tools
+## Help us test the next release
 
-- [User and project skills](https://learn.chatgpt.com/docs/build-skills) can live in `~/.agents/skills` and `.agents/skills`. Trusted projects can share `AGENTS.md` and [project MCP configuration](https://learn.chatgpt.com/docs/extend/mcp). Review project code before granting trust.
-- [Optional MCP import](SHARING.md) is disabled by default. It previews additions for individually approved HTTPS services before a cold start. Existing services are never replaced. Commands, arguments, secrets and OAuth data are excluded.
-- The two clients run as the same macOS user. Files, Git, SSH, Keychain entries, system permissions and control of the desktop can overlap. Use distinct worktrees for concurrent edits. Keep browser and computer control on one side. Check the effective identity of each connected service separately.
-- The official clients can rewrite Chrome’s shared native host registration. Status shows a snapshot of the standard Chrome manifest. It cannot prove the destination of an actual request. Codex Duo never repairs or rewrites browser registrations.
+A Mac we have not tested is a useful contribution. [Report your version](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml), improve a translation or [pick a first issue](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue). Partial results and failures are welcome. Leave account details and raw logs out of issues.
 
-## Remove or roll back
+[Contributing](CONTRIBUTING.md) · [Community expectations](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Build checks](https://github.com/zelizuli/codex-duo/actions/workflows/macos.yml)
 
-Quit the second client after its work finishes. Remove only `~/Applications/Codex 2.app` and its Dock shortcut. All profile data stays in place. To disable future imports, move `~/.codex-b/mcp-allowlist.json` aside. See [backup recovery](SHARING.md) to undo a specific import.
-
-## Contributing
-
-Run `make test` and `make check`, then follow [VERIFY.md](VERIFY.md). Report the macOS version, desktop version and the failed step. Keep account names, logs, configuration, database contents and tokens out of issues.
-
-Thanks to the participants in [OpenAI issue #31778](https://github.com/openai/codex/issues/31778) and the maintainers of [ChatGPT Multi-Accounts](https://github.com/AI-Native-Lab/chatgpt-multi-accounts/blob/main/docs/how-it-works.md) for documenting community experience with desktop profiles and browser routing.
+Thanks to contributors to [OpenAI issue #31778](https://github.com/openai/codex/issues/31778) and [ChatGPT Multi-Accounts](https://github.com/AI-Native-Lab/chatgpt-multi-accounts/blob/main/docs/how-it-works.md) for documenting earlier experiments.

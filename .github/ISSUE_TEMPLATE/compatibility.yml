@@ -1,0 +1,47 @@
+name: Compatibility report / 兼容性报告
+description: Share a tested Mac and client combination. Partial reports are welcome.
+title: "[Compatibility] macOS … / ChatGPT …"
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See [verification steps](https://github.com/zelizuli/codex-duo/blob/main/VERIFY.md).
+        Report observations, including skipped checks. No screenshots, account details, identifiers, logs, paths or real tab URLs.
+        可用中文填写。请勿上传账号、路径、日志、截图或真实标签网址。
+  - type: input
+    id: setup
+    attributes:
+      label: macOS, CPU, ChatGPT build, Codex Duo version
+      placeholder: "macOS … · Apple Silicon or Intel · ChatGPT … · Duo …"
+    validations:
+      required: true
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Did a second click reuse profile B?
+      options: ["Yes", "No", "Not tested"]
+    validations:
+      required: true
+  - type: dropdown
+    id: restart
+    attributes:
+      label: Did both logins survive a normal restart of B?
+      options: ["Yes", "No", "Not tested"]
+    validations:
+      required: true
+  - type: textarea
+    id: chrome
+    attributes:
+      label: Chrome handoff / 浏览器接力
+      description: Report the same-tab result separately from the registration and helper count. Skip any unavailable step.
+      value: |
+        Chrome version and extension version — not tested
+        A read and changed the test marker — not tested
+        B read and changed the same tab — not tested
+        A read the B marker — not tested
+        Registration and helper hints — not checked
+  - type: textarea
+    id: notes
+    attributes:
+      label: What surprised you?

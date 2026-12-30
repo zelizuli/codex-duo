@@ -1,0 +1,29 @@
+name: Bug report / 问题反馈
+description: Describe an unexpected result with steps we can reproduce.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security issue, use [private reporting](https://github.com/zelizuli/codex-duo/security/advisories/new).
+        Never paste credentials, configuration, account details, private URLs or raw logs.
+        安全问题请私下报告。勿粘贴登录信息、完整配置或日志。
+  - type: input
+    id: setup
+    attributes:
+      label: macOS, CPU, ChatGPT build, Codex Duo version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Smallest steps that reproduce the issue / 复现步骤
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results / 预期与实际结果
+    validations:
+      required: true

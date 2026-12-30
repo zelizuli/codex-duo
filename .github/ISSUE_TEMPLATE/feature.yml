@@ -1,0 +1,22 @@
+name: Feature request / 功能建议
+description: Tell us what you need when working with two profiles.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task is difficult today? / 目前遇到什么困难？
+      description: Please keep private account and workspace details out of your example.
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: How would you know the change worked? / 如何验收？
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: What data or permissions might be involved?

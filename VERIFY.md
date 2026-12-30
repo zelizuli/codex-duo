@@ -31,6 +31,17 @@ lsof -nP -a -c codex -Fn | awk '/^p/{p=$0} /\/state_[0-9]+\.sqlite$/ {print p,$0
 stat -f '%d %i %N' "$HOME"/.codex/state_*.sqlite "$HOME"/.codex-b/home/state_*.sqlite
 ```
 
+## Chrome handoff check
+
+Use the standard Chrome profile on a Mac where both accounts can use the official [Chrome extension](https://learn.chatgpt.com/docs/chrome-extension). Use a disposable tab and stop any other browser tasks first. Never use a signed-in banking, work or purchase page for this test.
+
+1. Hold Option while opening Codex 2 and choose **Open test tab**. Chrome opens this repository with a random fragment ending in `-ready`. The marker stays in the URL fragment. It contains no account data.
+2. Choose **Copy & switch** next to A. Verify the destination window. Review and send the suggested prompt using the real Chrome extension. Confirm the original tab ends in `-a`. Let the task finish and release its tab.
+3. Copy the updated address from that tab. Reopen the Option panel, paste that exact URL and choose B. Review and send B's prompt. Confirm the **same tab** ends in `-b`. A new tab, an in-app browser page or an occupied-tab error is not a pass.
+4. After B finishes, have A read that tab's current address and report the last marker. Record the three results individually, then close only the test tab. A failure at any step is useful evidence. [Report without sharing the URL](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml).
+
+The launcher does not take over a busy tab, forward a browser connection, automatically submit prompts or check the answer. You remain in control of the clipboard and the tab. A marker is a workflow check, not an authentication mechanism.
+
 ## Initial local observations
 
 On macOS 27.2.1, Apple Silicon, with ChatGPT 26.1218.102019, two official processes stayed open. Repeating a launch reused the second process. The user confirmed the second account and workspace. The two client process trees held different `state_5.sqlite` files. After a normal quit and relaunch of B, the primary PID stayed unchanged, B reused its own database and the official CLI reported ChatGPT login for both profiles.
@@ -39,7 +50,9 @@ After relaunch, two read-only `account/read` requests with token refresh disable
 
 Two temporary official app-server processes concurrently ran `skills/list` under the respective profile homes. Both saw the common skills. A separate synthetic import was read back by the official CLI. Both test profiles saw the shared entry and retained only their respective private entries. These checks did not exercise simultaneous model turns or third-party OAuth identities.
 
-**The standard Chrome manifest switched between profiles during the test.** After the second client restarted, the manifest pointed to the second profile, then the primary, then the second again. After using **Show Primary**, six browser manifests matched their original checksums. A switch of focus does not guarantee routing. No live browser command was sent and the launcher did not edit the registration. A real client update was not attempted.
+**The standard Chrome manifest switched between profiles during the test.** After B restarted, the path pointed to B, then A, then B again. After switching back to A, six browser manifests matched their original checksums. The launcher did not edit the registration. A real client update was not attempted.
+
+In a follow-up test, Chrome still had a messaging helper from A while the manifest named B's directory. A could open and read a dedicated tab via the real Chrome extension. With both plugins enabled, A also claimed a launcher-created test tab, changed its marker from `-ready` to `-a` and read back the new URL on the same tab ID. Registration alone is insufficient evidence of control. End-to-end A → B → A was not confirmed. [Help test another setup](https://github.com/zelizuli/codex-duo/issues/1).
 
 ## 中文验收要点
 
