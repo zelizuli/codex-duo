@@ -1,0 +1,15 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.app/
+*.zip
+*.dmg
+*.dSYM/
+.codex*/
+*.sqlite*
+auth.json
+config.toml
+.env*
