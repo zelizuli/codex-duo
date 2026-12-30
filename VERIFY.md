@@ -35,9 +35,11 @@ stat -f '%d %i %N' "$HOME"/.codex/state_*.sqlite "$HOME"/.codex-b/home/state_*.s
 
 On macOS 27.2.1, Apple Silicon, with ChatGPT 26.1218.102019, two official processes stayed open. Repeating a launch reused the second process. The user confirmed the second account and workspace. The two client process trees held different `state_5.sqlite` files. After a normal quit and relaunch of B, the primary PID stayed unchanged, B reused its own database and the official CLI reported ChatGPT login for both profiles.
 
+After relaunch, two read-only `account/read` requests with token refresh disabled returned distinct signed-in ChatGPT identities. The comparison was local and only the count and match result were reported. This was an acceptance check outside the launcher.
+
 Two temporary official app-server processes concurrently ran `skills/list` under the respective profile homes. Both saw the common skills. A separate synthetic import was read back by the official CLI. Both test profiles saw the shared entry and retained only their respective private entries. These checks did not exercise simultaneous model turns or third-party OAuth identities.
 
-**The standard Chrome manifest switched between profiles during the test.** A status snapshot can become stale immediately. No live browser command was sent and the launcher did not edit the registration. A real client update was not attempted.
+**The standard Chrome manifest switched between profiles during the test.** After the second client restarted, the manifest pointed to the second profile, then the primary, then the second again. After using **Show Primary**, six browser manifests matched their original checksums. A switch of focus does not guarantee routing. No live browser command was sent and the launcher did not edit the registration. A real client update was not attempted.
 
 ## 中文验收要点
 
