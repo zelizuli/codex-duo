@@ -155,12 +155,12 @@ struct Switcher: View {
         let button = handoff != nil ? localized("Copy & switch", "复制并切换") :
             (pid == nil ? localized("Open", "打开") : localized("Switch", "切换"))
         return HStack(spacing: 12) {
-            Text(target.rawValue.uppercased()).font(.system(size: 15, weight: .bold, design: .rounded))
+            Text(isA ? "①" : "②").font(.system(size: 15, weight: .bold, design: .rounded))
                 .frame(width: 30, height: 30)
                 .foregroundStyle(isA ? Color.blue : Color.teal)
                 .background((isA ? Color.blue : Color.teal).opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(isA ? localized("Primary", "主实例") : localized("Second", "第二实例")).font(.headline)
+                Text(isA ? localized("Primary · A", "1 号 · 主实例 A") : localized("Second · B", "2 号 · 第二实例 B")).font(.headline)
                 Text(pid.map { "PID \($0)" } ?? localized("Not detected", "未检测到")).font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }

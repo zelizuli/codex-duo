@@ -65,3 +65,18 @@ struct BrowserTests {
         }
     }
 }
+
+@Suite
+struct FocusTests {
+    @Test func identifiesOnlyTheFrontmostProfile() {
+        #expect(Focus(first: 21, second: 30, active: 21).label == "Codex ①")
+        #expect(Focus(first: 21, second: 30, active: 30).label == "Codex ②")
+        #expect(Focus(first: nil, second: 30, active: 30).selected == .secondary)
+    }
+
+    @Test func ambiguityOrAnotherAppClearsTheNumber() {
+        #expect(Focus(first: 21, second: 21, active: 21).selected == nil)
+        #expect(Focus(first: 21, second: 30, active: 81).label == "Codex ①②")
+        #expect(Focus(first: 21, second: nil, active: nil).selected == nil)
+    }
+}

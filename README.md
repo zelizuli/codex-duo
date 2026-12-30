@@ -4,15 +4,18 @@
 
 An open-source project by **[Lunar Society](https://www.lunarsocietylabs.com/en/about/)** · Native Swift · macOS 14+ · [MIT](LICENSE) · [简体中文](README.zh-Hans.md)
 
-[Install from source](#install) · [Hand off a Chrome tab](#chrome-handoff) · [Report your setup](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml) · [First contributions](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue)
+[Latest release](https://github.com/zelizuli/codex-duo/releases/latest) · [Install from source](#install) · [Chrome handoff](#chrome-handoff) · [Report your setup](https://github.com/zelizuli/codex-duo/issues/new?template=compatibility.yml) · [First contributions](https://github.com/zelizuli/codex-duo/labels/good%20first%20issue)
 
-| You open | What happens |
+| Open or select | What happens |
 | --- | --- |
-| Official ChatGPT app | Your existing Codex profile stays where it is. |
-| **Codex 2** | A second process starts from the same installation. The next click focuses that profile. |
-| **Option + open Codex 2** | Choose A or B, check Chrome diagnostics, or prepare a tab handoff. |
+| Official ChatGPT app | Open your existing profile, **① (A)**. |
+| **Codex 2** | Open **② (B)** from the same installation or bring its window forward. |
+| **Codex** in the menu bar | Switch to a running ①, open or focus ②, or bring up the Chrome handoff panel. |
+| Hold **Option** while opening **Codex 2** | Go directly to the panel to choose a profile or prepare a tab handoff. |
 
-Both profiles get their own local sessions, SQLite databases, cookies and desktop settings. The launcher exits after switching. It has no background service or third-party dependencies.
+**In 1.2.0, the switcher stays in the menu bar.** It shows **Codex ①** or **Codex ②** when that profile is in front and **Codex ①②** when another app is active. Choose **Quit switcher only** to remove the menu bar item while leaving both clients running and signed in.
+
+Each profile has its own local sessions, SQLite databases, cookies and desktop settings. The launcher has no third-party dependencies.
 
 **Tested on Apple Silicon with macOS 27.2.1 and ChatGPT 26.1218.102019.** We checked the open database files, reopened B while A stayed running and confirmed two distinct signed-in accounts. [See the checks and remaining limits](VERIFY.md). This is an independent community project. Desktop launch flags may change.
 
@@ -25,20 +28,21 @@ git clone https://github.com/zelizuli/codex-duo.git
 cd codex-duo
 make test
 make check install
-open "$HOME/Applications/Codex 2.app"
 ```
 
-This builds and signs the launcher locally. To upgrade, move the old launcher aside and repeat the install step. Keep the profile directories in place.
+This builds and signs the launcher locally. To upgrade, quit the menu bar switcher if it's running, move the old launcher aside and repeat the install step with the new source. Keep both profile directories.
 
 1. Sign in to your primary account using the official app.
-2. Open **Codex 2**. Check which account the login browser offers and verify the second workspace in the new window. Stop if it shows your first account unexpectedly.
-3. Drag `~/Applications/Codex 2.app` to the Dock. Both running clients can display the same official icon. Hold **Option** while opening the launcher to tell them apart.
+2. In Finder, press **Shift–Command–G**, enter `~/Applications` and open **Codex 2.app**. Check which account the login browser offers and verify the second workspace in the new window. Stop if it shows your first account unexpectedly.
+3. Drag **`~/Applications/Codex 2.app`** from Finder to the Dock. Both running clients can appear as **ChatGPT**. Avoid pinning either ChatGPT icon as your shortcut to the second profile.
 
 ## Chrome handoff
 
-Leave both Chrome plugins enabled. Finish the first task and release the tab before asking the other window to use it. Both accounts can see the same signed-in browser session if they have permission.
+**We verified the first step with both plugins enabled.** A used the Chrome extension to change a test tab’s marker from `-ready` to `-a`. We still need to [verify that B can take over the same tab and A can read back B’s marker](https://github.com/zelizuli/codex-duo/issues/1).
 
-1. Open the launcher with **Option**. Paste the exact address of a **public** HTTPS tab without query parameters or a private path. You can also choose **Open test tab**.
+Finish the first task and release the tab before asking the other window to use it. Both accounts can see the same signed-in browser session if they have permission.
+
+1. Choose **Switch profiles & Chrome…** from the **Codex** menu or hold **Option** while opening **Codex 2**. Paste the exact address of a **public** HTTPS tab without query parameters or a private path. You can also choose **Open test tab**.
 2. Choose **Copy & switch** for A or B. Codex Duo copies a suggested `@Chrome` prompt to the system clipboard and switches windows. Review the text and destination before sending it yourself.
 3. For an ordinary page, the prompt requests the title only. On the [test page](VERIFY.md#chrome-handoff-check), it requests a change to a unique URL fragment so the next account can check the result.
 
@@ -72,7 +76,7 @@ A PID of zero means that profile could not be identified. Chrome diagnostics rea
 
 Finish tasks, quit B normally, update the official client from A, and reopen Codex 2. The launcher passes `CODEX_SPARKLE_ENABLED=false` to B as a version-dependent hint. Recheck sign-in and browser behavior after upgrades.
 
-To stop using Duo, quit B and move only `~/Applications/Codex 2.app` and its Dock shortcut aside. Keep both data directories. [Backup and recovery](SHARING.md) covers optional imports.
+To remove Duo, quit the menu bar switcher and quit B separately when its work is done. Move `~/Applications/Codex 2.app` aside and remove its Dock shortcut. Keep both data directories. [Backup and recovery](SHARING.md) covers optional imports.
 
 ## Help us test the next release
 

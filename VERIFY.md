@@ -61,3 +61,12 @@ In a follow-up test, Chrome still had a messaging helper from A while the manife
 - 通过模拟配置测试白名单、拒绝敏感项、备份和回退。实际第三方授权按服务单独核对。
 - 登录和重开后多次检查 Chrome 注册归属。实测出现主、次实例间切换，不能据一次检查认定后续请求一定由某个账号接收。
 - 真实升级后复测。请勿为验收强制重启、升级、退出主账号或删除账号目录。
+
+## Menu bar and Dock · 1.2.0
+
+- Pin the numbered launcher from Finder. With ① in front, reopen the already running **Codex 2**. Verify ② comes forward and neither official PID changes. Check the reverse switch using the menu. With another app in front, the menu shows both numbers.
+- Check the panel under Stage Manager as well as side by side. Window position can change. Numbers follow the processes that own the profile locks.
+- Quit only the switcher and verify both desktop clients stay open. Launch the switcher again. It should reuse the original ②.
+- The two official Dock icons may look identical. Pinning the second running ChatGPT icon can create another shortcut to the official app. The separate numbered launcher is the reliable entry for ②.
+
+本机复测时，两个官方进程并排显示。1 号在前台时重新打开已运行的 Codex 2，2 号回到前台，两个进程号均未变化。菜单栏的编号代表配置目录，不能用于核实当前登录身份。
